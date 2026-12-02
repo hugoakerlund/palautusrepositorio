@@ -1,6 +1,8 @@
 # "Muistava tekoäly"
 class TekoalyParannettu:
     def __init__(self, muistin_koko):
+        if muistin_koko > 10000:
+            raise ValueError("Liian paljon muistia.")
         self._muisti = [None] * muistin_koko
         self._vapaa_muisti_indeksi = 0
 
