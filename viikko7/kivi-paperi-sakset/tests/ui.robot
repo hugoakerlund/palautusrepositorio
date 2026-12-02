@@ -55,16 +55,47 @@ Reset Clears Score And Keeps Selected Mode
     Should Contain    ${response.text}    Kaksi pelaajaa
     Should Contain    ${response.text}    Sinä 0 – 0 vastustaja
 
-Game Ends When A Player Wins Five Rounds
+Game Does Not End Before Player Reaches Three Points
     Start Game    a
-    Repeat Keyword    5 times    Play Round    k    s
+    Repeat Keyword    2 times    Play Round    k    s
     ${response}=    GET On Session    game    /
-    Should Contain    ${response.text}    Sinä 5 – 0 vastustaja
+    Should Contain    ${response.text}    Sinä 2 – 0 vastustaja
+    Should Not Contain    ${response.text}    Peli päättyi.
+    Should Contain    ${response.text}    Pelaa kierros
+
+    Play Round    k    s
+    ${response}=    GET On Session    game    /
+    Should Contain    ${response.text}    Sinä 3 – 0 vastustaja
     Should Contain    ${response.text}    Sinä voitit! Peli päättyi.
     Should Not Contain    ${response.text}    Pelaa kierros
     Play Round    k    s
     ${response}=    GET On Session    game    /
-    Should Contain    ${response.text}    Sinä 5 – 0 vastustaja
+    Should Contain    ${response.text}    Sinä 3 – 0 vastustaja
+
+Game Continues Until Winner Has A Two Point Lead
+    Start Game    a
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    ${response}=    GET On Session    game    /
+    Should Contain    ${response.text}    Sinä 3 – 2 vastustaja
+    Should Not Contain    ${response.text}    Peli päättyi.
+    Should Contain    ${response.text}    Pelaa kierros
+
+    Play Round    k    s
+    ${response}=    GET On Session    game    /
+    Should Contain    ${response.text}    Sinä 4 – 2 vastustaja
+    Should Contain    ${response.text}    Sinä voitit! Peli päättyi.
+
+Opponent Wins With At Least Three Points And A Two Point Lead
+    Start Game    a
+    Repeat Keyword    3 times    Play Round    s    k
+    ${response}=    GET On Session    game    /
+    Should Contain    ${response.text}    Sinä 0 – 3 vastustaja
+    Should Contain    ${response.text}    Vastustaja voitti! Peli päättyi.
+    Should Not Contain    ${response.text}    Pelaa kierros
 
 *** Keywords ***
 Start Web App
