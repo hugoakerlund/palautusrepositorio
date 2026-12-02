@@ -1,6 +1,6 @@
 from tuomari import Tuomari
+from voittaja import peli_paattyy
 
-VOITTOON_TARVITTAVAT_PISTEET = 3
 
 class KiviPaperiSakset:
     def pelaa(self):
@@ -13,10 +13,7 @@ class KiviPaperiSakset:
         while self._onko_ok_siirto(ekan_siirto) and self._onko_ok_siirto(tokan_siirto):
             tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
             print(tuomari)
-            if ((tuomari.ekan_pisteet >= VOITTOON_TARVITTAVAT_PISTEET
-                    and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= 2)
-                    or (tuomari.tokan_pisteet >= VOITTOON_TARVITTAVAT_PISTEET
-                        and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= 2)):
+            if peli_paattyy(tuomari):
                 break
             ekan_siirto = self._ensimmaisen_siirto()
             tokan_siirto = self._toisen_siirto(ekan_siirto)

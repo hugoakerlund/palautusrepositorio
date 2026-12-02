@@ -8,12 +8,12 @@ from flask import Flask, redirect, render_template, request, session, url_for
 
 from luo_peli import luo_peli
 from tuomari import Tuomari
+from voittaja import peli_paattyy, ensimmainen_voittaa, toinen_voittaa
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32)
 
 MOVES = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
-WIN_SCORE = 3
 GAME_MODES = {
     "a": "Kaksi pelaajaa",
     "b": "Tekoäly",
@@ -51,10 +51,8 @@ def index():
         player_move = request.form.get("player_move")
         opponent_move = request.form.get("opponent_move")
         current_score = _score()
-        game_over = (current_score.ekan_pisteet >= WIN_SCORE \
-                     and current_score.ekan_pisteet - current_score.tokan_pisteet >= 2
-                     or current_score.tokan_pisteet >= WIN_SCORE \
-                     and current_score.tokan_pisteet - current_score.ekan_pisteet >= 2)
+        game_over = peli_paattyy(current_score)
+
         if mode in GAME_MODES and not game_over and player_move in MOVES:
             if mode == "a":
                 if opponent_move not in MOVES:
@@ -88,12 +86,10 @@ def index():
     score = _score() if mode in GAME_MODES else None
     winner = None
 
-    if score and score.ekan_pisteet >= WIN_SCORE \
-            and score.ekan_pisteet - score.tokan_pisteet >= 2:
+    if score and ensimmainen_voittaa(score):
         winner = "Sinä voitit!"
 
-    elif score and score.tokan_pisteet >= WIN_SCORE \
-            and score.tokan_pisteet - score.ekan_pisteet >= 2:
+    if score and toinen_voittaa(score):
         winner = "Vastustaja voitti!"
 
     return render_template(
