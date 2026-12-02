@@ -28,60 +28,60 @@ def _score():
     referee.tasapelit = session.get("draws", 0)
     return referee
 
+def _update_session(referee, player_move, opponent_move):
+    referee.kirjaa_siirto(player_move, opponent_move)
+    session["player_score"] = referee.ekan_pisteet
+    session["opponent_score"] = referee.tokan_pisteet
+    session["draws"] = referee.tasapelit
+    session["rounds"] = session.get("rounds", 0) + 1
+    history = session.get("history", [])
+    history.append((player_move, opponent_move))
+    session["history"] = history
 
-@app.route("/", methods=["GET", "POST"])
-def index():
-    if request.method == "POST":
-        action = request.form.get("action")
-        if action == "start":
-            mode = request.form.get("mode")
-            if mode in GAME_MODES:
-                session.clear()
-                session["mode"] = mode
-            return redirect(url_for("index"))
+def _start():
+    mode = request.form.get("mode")
+    if mode in GAME_MODES:
+        session.clear()
+        session["mode"] = mode
+    return redirect(url_for("index"))
 
-        if action == "reset":
-            mode = session.get("mode")
-            session.clear()
-            if mode in GAME_MODES:
-                session["mode"] = mode
-            return redirect(url_for("index"))
+def _reset():
+    mode = session.get("mode")
+    session.clear()
+    if mode in GAME_MODES:
+        session["mode"] = mode
+    return redirect(url_for("index"))
 
-        mode = session.get("mode")
-        player_move = request.form.get("player_move")
-        opponent_move = request.form.get("opponent_move")
-        current_score = _score()
-        game_over = peli_paattyy(current_score)
+def _play_game():
+    mode = session.get("mode")
+    player_move = request.form.get("player_move")
+    opponent_move = request.form.get("opponent_move")
+    current_score = _score()
+    game_over = peli_paattyy(current_score)
 
-        if mode in GAME_MODES and not game_over and player_move in MOVES:
-            if mode == "a":
-                if opponent_move not in MOVES:
-                    return redirect(url_for("index"))
-            else:
-                # Rebuild AI state by replaying this browser's earlier moves.
-                game = luo_peli(mode)
-                with contextlib.redirect_stdout(io.StringIO()):
-                    if mode == "b":
-                        for _ in range(session.get("rounds", 0) % 3):
-                            game._toisen_siirto("")
-                    else:
-                        for previous_move in session.get("memory", []):
-                            game._toisen_siirto(previous_move)
-                    opponent_move = game._toisen_siirto(player_move)
-                if mode == "c":
-                    session["memory"] = (session.get("memory", []) + [player_move])[-10:]
+    if mode in GAME_MODES and not peli_paattyy(current_score) and player_move in MOVES:
+        if mode == "a":
+            if opponent_move not in MOVES:
+                return redirect(url_for("index"))
+        else:
+            game = luo_peli(mode)
+            with contextlib.redirect_stdout(io.StringIO()):
+                if mode == "b":
+                    for _ in range(session.get("rounds", 0) % 3):
+                        game._toisen_siirto("")
+                else:
+                    for previous_move in session.get("memory", []):
+                        game._toisen_siirto(previous_move)
+                opponent_move = game._toisen_siirto(player_move)
 
-            referee = _score()
-            referee.kirjaa_siirto(player_move, opponent_move)
-            session["player_score"] = referee.ekan_pisteet
-            session["opponent_score"] = referee.tokan_pisteet
-            session["draws"] = referee.tasapelit
-            session["rounds"] = session.get("rounds", 0) + 1
-            history = session.get("history", [])
-            history.append((player_move, opponent_move))
-            session["history"] = history
-            return redirect(url_for("index"))
+            if mode == "c":
+                session["memory"] = (session.get("memory", []) + [player_move])[-10:]
 
+        referee = _score()
+        _update_session(referee, player_move, opponent_move)
+        return redirect(url_for("index"))
+
+def _get_winner():
     mode = session.get("mode")
     score = _score() if mode in GAME_MODES else None
     winner = None
@@ -104,10 +104,28 @@ def index():
     )
 
 
+@app.route("/", methods=["GET", "POST"])
+def index():
+
+    if request.method == "POST":
+        action = request.form.get("action")
+
+        if action == "start":
+            return _start()
+
+        if action == "reset":
+            return _reset()
+
+        return _play_game()
+
+    return _get_winner()
+
+
+
 @app.route("/health")
 def health():
     return {"status": "ok"}
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()
