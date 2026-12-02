@@ -1,4 +1,3 @@
-from tuomari import Tuomari
 from tekoaly import Tekoaly
 from kps import KiviPaperiSakset
 
@@ -9,7 +8,5 @@ class KPSTekoaly(KiviPaperiSakset):
     def _toisen_siirto(self, ensimmaisen_siirto):
         tokan_siirto = self.tekoaly.anna_siirto()
         print(f"Tietokone valitsi: {tokan_siirto}")
+        self.tekoaly.aseta_siirto(ensimmaisen_siirto)
         return tokan_siirto
-
-    def _onko_ok_siirto(self, siirto):
-        return siirto == "k" or siirto == "p" or siirto == "s"

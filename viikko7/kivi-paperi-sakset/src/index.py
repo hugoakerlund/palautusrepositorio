@@ -1,6 +1,5 @@
 from luo_peli import luo_peli
 
-
 def main():
     while True:
         print("Valitse pelataanko"
@@ -15,7 +14,6 @@ def main():
         if not peli:
             break
         peli.pelaa()
-
 
 if __name__ == "__main__":
     main()
