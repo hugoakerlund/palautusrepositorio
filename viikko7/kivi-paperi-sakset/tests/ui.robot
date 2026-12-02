@@ -44,6 +44,17 @@ Reset Clears Score And Keeps Selected Mode
     Should Contain    ${response.text}    Kaksi pelaajaa
     Should Contain    ${response.text}    Sinä 0 – 0 vastustaja
 
+Game Ends When A Player Wins Five Rounds
+    Start Game    a
+    Repeat Keyword    5 times    Play Round    k    s
+    ${response}=    GET On Session    game    /
+    Should Contain    ${response.text}    Sinä 5 – 0 vastustaja
+    Should Contain    ${response.text}    Sinä voitit! Peli päättyi.
+    Should Not Contain    ${response.text}    Pelaa kierros
+    Play Round    k    s
+    ${response}=    GET On Session    game    /
+    Should Contain    ${response.text}    Sinä 5 – 0 vastustaja
+
 *** Keywords ***
 Start Web App
     ${server}=    Start Process    uv    run    flask    --app    src/web.py    run    --host    127.0.0.1    --port    5001    cwd=${CURDIR}/..    stdout=${TEMPDIR}${/}kps-web-test.log    stderr=STDOUT

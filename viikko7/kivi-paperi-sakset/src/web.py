@@ -13,6 +13,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32)
 
 MOVES = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
+WIN_SCORE = 5
 GAME_MODES = {
     "a": "Kaksi pelaajaa",
     "b": "Tekoäly",
@@ -49,7 +50,10 @@ def index():
         mode = session.get("mode")
         player_move = request.form.get("player_move")
         opponent_move = request.form.get("opponent_move")
-        if mode in GAME_MODES and player_move in MOVES:
+        current_score = _score()
+        game_over = (current_score.ekan_pisteet >= WIN_SCORE
+                     or current_score.tokan_pisteet >= WIN_SCORE)
+        if mode in GAME_MODES and not game_over and player_move in MOVES:
             if mode == "a":
                 if opponent_move not in MOVES:
                     return redirect(url_for("index"))
@@ -77,13 +81,20 @@ def index():
             return redirect(url_for("index"))
 
     mode = session.get("mode")
+    score = _score() if mode in GAME_MODES else None
+    winner = None
+    if score and score.ekan_pisteet >= WIN_SCORE:
+        winner = "Sinä voitit!"
+    elif score and score.tokan_pisteet >= WIN_SCORE:
+        winner = "Vastustaja voitti!"
     return render_template(
         "index.html",
         modes=GAME_MODES,
         moves=MOVES,
         mode=mode,
         mode_name=GAME_MODES.get(mode),
-        score=_score() if mode in GAME_MODES else None,
+        score=score,
+        winner=winner,
         last_round=session.get("last_round"),
     )
 
