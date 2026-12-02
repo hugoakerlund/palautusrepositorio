@@ -20,20 +20,31 @@ Two Player Round Updates Score
     Play Round    k    s
     ${response}=    GET On Session    game    /
     Should Contain    ${response.text}    Sinä 1 – 0 vastustaja
-    Should Contain    ${response.text}    Edellinen kierros: Kivi – Sakset
+    Should Contain    ${response.text}    Aiemmat siirrot
+    Should Contain    ${response.text}    <li>Kivi – Sakset</li>
+
+Move History Shows Every Round In Order
+    Start Game    a
+    Play Round    k    s
+    Play Round    p    k
+    Play Round    s    p
+    ${response}=    GET On Session    game    /
+    Should Contain    ${response.text}    <li>Kivi – Sakset</li>
+    Should Contain    ${response.text}    <li>Paperi – Kivi</li>
+    Should Contain    ${response.text}    <li>Sakset – Paperi</li>
 
 Basic AI Round Updates Score
     Start Game    b
     Play Round    k
     ${response}=    GET On Session    game    /
     Should Contain    ${response.text}    Sinä 0 – 1 vastustaja
-    Should Contain    ${response.text}    Edellinen kierros: Kivi – Paperi
+    Should Contain    ${response.text}    <li>Kivi – Paperi</li>
 
 Improved AI Round Is Playable
     Start Game    c
     Play Round    k
     ${response}=    GET On Session    game    /
-    Should Contain    ${response.text}    Edellinen kierros: Kivi – Kivi
+    Should Contain    ${response.text}    <li>Kivi – Kivi</li>
 
 Reset Clears Score And Keeps Selected Mode
     Start Game    a

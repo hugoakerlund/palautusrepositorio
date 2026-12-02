@@ -77,7 +77,9 @@ def index():
             session["opponent_score"] = referee.tokan_pisteet
             session["draws"] = referee.tasapelit
             session["rounds"] = session.get("rounds", 0) + 1
-            session["last_round"] = (player_move, opponent_move)
+            history = session.get("history", [])
+            history.append((player_move, opponent_move))
+            session["history"] = history
             return redirect(url_for("index"))
 
     mode = session.get("mode")
@@ -95,7 +97,7 @@ def index():
         mode_name=GAME_MODES.get(mode),
         score=score,
         winner=winner,
-        last_round=session.get("last_round"),
+        history=session.get("history", []),
     )
 
 

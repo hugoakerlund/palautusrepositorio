@@ -26,8 +26,13 @@
     <h2>{{ mode_name }}</h2>
     <p class="score">Sinä {{ score.ekan_pisteet }} – {{ score.tokan_pisteet }} vastustaja<br>Tasapelit: {{ score.tasapelit }}</p>
     {% if winner %}<h3>{{ winner }} Peli päättyi.</h3>{% endif %}
-    {% if last_round %}
-      <p>Edellinen kierros: {{ moves[last_round[0]] }} – {{ moves[last_round[1]] }}</p>
+    {% if history %}
+      <h3>Aiemmat siirrot</h3>
+      <ol>
+        {% for player_move, opponent_move in history %}
+          <li>{{ moves[player_move] }} – {{ moves[opponent_move] }}</li>
+        {% endfor %}
+      </ol>
     {% endif %}
     {% if not winner %}
       <form method="post">
