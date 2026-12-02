@@ -7,4 +7,4 @@
 - Install/sync dependencies with `uv sync`; start the Flask UI with `uv run python src/web.py` (local server on port 5000).
 - Game flow is shared in `src/kps.py`; player-vs-player and AI behavior are implemented in the `src/kps_*.py` classes. Moves are the one-letter Finnish choices `k`, `p`, and `s`; invalid input ends a round.
 - Keep the existing game rules and AI implementations intact; the web layer calls those classes rather than replacing their logic.
-- No test files or test-runner configuration are present, so verify behavior manually unless adding a test setup as part of the task.
+- UI checks use Robot Framework with RequestsLibrary; install test dependencies with `uv sync --group dev` and run them with `uv run robot --outputdir /tmp/opencode/kps-robot-results tests/ui.robot`. The suite starts and stops the Flask app itself on port 5001.
