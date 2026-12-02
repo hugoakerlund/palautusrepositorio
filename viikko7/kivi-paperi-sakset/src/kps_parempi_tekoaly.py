@@ -3,6 +3,7 @@ from tekoaly_parannettu import TekoalyParannettu
 
 
 class KPSParempiTekoaly:
+
     def pelaa(self):
         tuomari = Tuomari()
         tekoaly = TekoalyParannettu(10)

@@ -16,25 +16,22 @@ def main():
               )
 
         vastaus = input()
+        peli = None
 
         if vastaus.endswith("a"):
-            print_msg()
+            peli = KPSPelaajaVsPelaaja()
 
-            kaksinpeli = KPSPelaajaVsPelaaja()
-            kaksinpeli.pelaa()
         elif vastaus.endswith("b"):
-            print_msg()
+            peli = KPSTekoaly()
 
-            yksinpeli = KPSTekoaly()
-            yksinpeli.pelaa()
         elif vastaus.endswith("c"):
-            print_msg()
+            peli = KPSParempiTekoaly()
 
-
-            haastava_yksinpeli = KPSParempiTekoaly()
-            haastava_yksinpeli.pelaa()
         else:
             break
+
+        print_msg()
+        peli.pelaa()
 
 
 if __name__ == "__main__":
