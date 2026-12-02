@@ -2,6 +2,9 @@ from tuomari import Tuomari
 
 class KiviPaperiSakset:
     def pelaa(self):
+
+        print("Peli loppuu kun pelaaja antaa virheellisen siirron eli jonkun muun kuin k, p tai s")
+
         tuomari = Tuomari()
 
         ekan_siirto = self._ensimmaisen_siirto()
@@ -13,6 +16,9 @@ class KiviPaperiSakset:
 
             ekan_siirto = input("Ensimmäisen pelaajan siirto: ")
             tokan_siirto = input("Toisen pelaajan siirto: ")
+
+        print("Kiitos!")
+        print(tuomari)
 
     def _ensimmaisen_siirto(self):
         return input("Ensimmäisen pelaajan siirto: ")
