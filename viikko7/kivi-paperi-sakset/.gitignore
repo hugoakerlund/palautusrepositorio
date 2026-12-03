@@ -20,3 +20,8 @@ selenium-screenshot-*.png
 # Editorit ja käyttöjärjestelmä
 .vscode
 .DS_Store
+
+# Muut
+node_modules
+.playwright-mcp
+package*
