@@ -3,6 +3,8 @@ class TekoalyParannettu:
     def __init__(self, muistin_koko):
         if muistin_koko > 10000:
             raise ValueError("Liian paljon muistia.")
+        if muistin_koko <= 0:
+            raise ValueError("Liian vähän muistia.")
         self._muisti = [None] * muistin_koko
         self._vapaa_muisti_indeksi = 0
 
@@ -42,9 +44,9 @@ class TekoalyParannettu:
         # - jos kiviä eniten, annetaan aina paperi
         # - jos papereita eniten, annetaan aina sakset
         # muulloin annetaan aina kivi
-        if k > p or k > s:
+        if k == max(k, max(p, s)):
             return "p"
-        elif p > k or p > s:
+        elif p == max(p, max(k, s)):
             return "s"
         else:
             return "k"
