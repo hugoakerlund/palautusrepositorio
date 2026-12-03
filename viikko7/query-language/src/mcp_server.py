@@ -31,9 +31,11 @@ def query_players(query: str) -> list[str]:
     log(f"query_players(query={query!r})")
     matcher = parse(query)
     """Return the players that match the query in the NHL 2024-25 season.
-        Query syntax: team = <name> <operator> <attribute> >= <number> <operator> <attribute> < <number>
-        operator: and | or
-        attribute: assists | goals | points"""
+       Syntax: team = <name> <operator> <attribute> >= <number> <operator> <attribute> < <number>
+       Query examples: team = PHI and assists >= 10 and goals < 10 or team = EDM and points >= 50
+                       team = PHI and assists >= 10 and not (goals < 10 or team = EDM and points >= 50)
+                       team = EDM or assists >= 10
+                       team = PHI and not (goals > 20)"""
     return [str(player) for player in stats.matches(matcher)]
 
 
